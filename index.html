@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tienda virtual</title>
+<meta name="claude:search" content="Sistema básico de tienda virtual en español. Permite registrar, buscar y modificar productos, registrar ventas con varios productos, descontar existencias y ver las ventas y el total del día. Diseño sencillo con tres pestañas; también sirve como punto de venta e inventario.">
+<style>
+:root{color-scheme:light;--bg:#f3f6f5;--s:#fff;--t:#17262b;--m:#5a6b70;--l:#cfdad8;--a:#0b6e69;--at:#fff;--e:#a62b2b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101b1e;--s:#182529;--t:#e4eeec;--m:#9bb0b3;--l:#304448;--a:#57c2b8;--at:#08201e;--e:#ff9d94}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101b1e;--s:#182529;--t:#e4eeec;--m:#9bb0b3;--l:#304448;--a:#57c2b8;--at:#08201e;--e:#ff9d94}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 system-ui,sans-serif}
+main{max-width:52rem;margin:auto;padding:1rem}h1{margin:.3rem 0}h2{font-size:1.05rem;margin:0 0 .7rem}
+nav{display:flex;gap:.3rem;border-bottom:2px solid var(--l);margin-bottom:1rem}
+nav button{background:none;color:var(--m);border-radius:6px 6px 0 0}nav button[aria-selected=true]{background:var(--a);color:var(--at)}
+section{background:var(--s);border:1px solid var(--l);border-radius:8px;padding:1rem;margin-bottom:1rem}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;align-items:end}
+label{font-size:.85rem;color:var(--m)}input,select{width:100%;padding:.5rem;font:inherit;border:1px solid var(--l);border-radius:6px;background:var(--bg);color:var(--t)}
+button{font:inherit;padding:.5rem .9rem;border:0;border-radius:6px;background:var(--a);color:var(--at);cursor:pointer}
+.w{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:.7rem}th,td{text-align:left;padding:.45rem;border-bottom:1px solid var(--l)}.n{text-align:right}
+.total{font-size:1.6rem;font-weight:700;text-align:right;margin:.7rem 0}#msg{min-height:1.5em;color:var(--a)}#msg.err{color:var(--e)}[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Tienda virtual</h1>
+<nav id="nav"><button data-v="prod">Productos</button><button data-v="venta">Nueva venta</button><button data-v="hist">Ventas</button></nav>
+<div id="msg" role="status"></div>
+
+<div id="prod">
+<section><h2 id="ftit">Registrar producto</h2>
+<form id="fp" class="f">
+<label>Código<input id="cod" required></label>
+<label>Nombre<input id="nom" required></label>
+<label>Precio (S/)<input id="pre" type="number" min="0.01" step="0.01" required></label>
+<label>Cantidad<input id="can" type="number" min="0" step="1" required></label>
+<button id="guardar">Registrar</button>
+<button type="button" id="cancelar" hidden>Cancelar</button>
+</form></section>
+<section><h2>Productos</h2>
+<input id="buscar" placeholder="Buscar por nombre o código" aria-label="Buscar por nombre o código">
+<div class="w"><table><thead><tr><th>Código</th><th>Nombre</th><th class="n">Precio</th><th class="n">Stock</th><th></th></tr></thead><tbody id="tp"></tbody></table></div>
+</section>
+</div>
+
+<div id="venta" hidden><section><h2>Nueva venta</h2>
+<form id="fi" class="f">
+<label>Producto<select id="sel" required></select></label>
+<label>Cantidad<input id="qty" type="number" min="1" step="1" value="1" required></label>
+<button>Agregar a la venta</button>
+</form>
+<div class="w"><table><thead><tr><th>Producto</th><th class="n">Cantidad</th><th class="n">Precio</th><th class="n">Importe</th><th></th></tr></thead><tbody id="tc"></tbody></table></div>
+<div class="total" id="imp"></div>
+<button id="registrar">Registrar venta</button>
+</section></div>
+
+<div id="hist" hidden><section><h2>Total de ventas de hoy</h2><div class="total" id="hoy"></div></section>
+<section><h2>Ventas realizadas</h2>
+<div class="w"><table><thead><tr><th>N.º</th><th>Fecha</th><th>Detalle</th><th class="n">Importe</th></tr></thead><tbody id="tv"></tbody></table></div>
+</section></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let db={p:[],v:[]},carro=[],editando=null;
+try{db=JSON.parse(localStorage.getItem('tienda'))||db}catch(e){}
+const guardarDB=()=>{try{localStorage.setItem('tienda',JSON.stringify(db))}catch(e){aviso('No se pudo guardar en este navegador.',true)}};
+const soles=c=>'S/ '+(c/100).toFixed(2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const prod=c=>db.p.find(p=>p.cod===c);
+function aviso(t,err){$('msg').textContent=t;$('msg').className=err?'err':''}
+const fila=a=>a.join('')||'<tr><td colspan="5">Sin registros todavía.</td></tr>';
+
+function pintar(){
+ const q=$('buscar').value.trim().toLowerCase();
+ $('tp').innerHTML=fila(db.p.filter(p=>(p.cod+' '+p.nom).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.cod)}</td><td>${esc(p.nom)}</td><td class="n">${soles(p.pre)}</td><td class="n">${p.can}</td><td><button data-e="${esc(p.cod)}">Modificar</button></td></tr>`));
+ const s=$('sel').value;
+ $('sel').innerHTML='<option value="">Elegir…</option>'+db.p.filter(p=>p.can>0).map(p=>`<option value="${esc(p.cod)}">${esc(p.cod)} - ${esc(p.nom)} (${p.can})</option>`).join('');
+ $('sel').value=s;
+ $('tc').innerHTML=fila(carro.map((i,k)=>`<tr><td>${esc(i.nom)}</td><td class="n">${i.q}</td><td class="n">${soles(i.pre)}</td><td class="n">${soles(i.q*i.pre)}</td><td><button data-q="${k}">Quitar</button></td></tr>`));
+ $('imp').textContent='Importe: '+soles(carro.reduce((t,i)=>t+i.q*i.pre,0));
+ const hoy=new Date().toDateString();
+ $('hoy').textContent=soles(db.v.filter(v=>new Date(v.f).toDateString()===hoy).reduce((t,v)=>t+v.total,0));
+ $('tv').innerHTML=fila(db.v.map(v=>`<tr><td>${v.n}</td><td>${new Date(v.f).toLocaleString('es-PE')}</td><td>${v.items.map(i=>i.q+' × '+esc(i.nom)).join('<br>')}</td><td class="n">${soles(v.total)}</td></tr>`).reverse());
+}
+function ver(v){for(const x of ['prod','venta','hist'])$(x).hidden=x!==v;for(const b of $('nav').children)b.setAttribute('aria-selected',b.dataset.v===v);aviso('');pintar()}
+function limpiar(){editando=null;$('fp').reset();$('cod').readOnly=false;$('ftit').textContent='Registrar producto';$('guardar').textContent='Registrar';$('cancelar').hidden=true}
+
+$('nav').onclick=e=>e.target.dataset.v&&ver(e.target.dataset.v);
+$('buscar').oninput=pintar;
+$('cancelar').onclick=limpiar;
+$('fp').onsubmit=e=>{e.preventDefault();
+ const d={cod:$('cod').value.trim(),nom:$('nom').value.trim(),pre:Math.round($('pre').value*100),can:Number($('can').value)};
+ if(!d.cod||!d.nom)return aviso('Completa código y nombre.',true);
+ if(!editando&&db.p.some(p=>p.cod.toLowerCase()===d.cod.toLowerCase()))return aviso('Ese código ya existe.',true);
+ if(editando)Object.assign(prod(editando),d);else db.p.push(d);
+ aviso(editando?'Producto modificado.':'Producto registrado.');
+ carro=[];guardarDB();limpiar();pintar()};
+$('tp').onclick=e=>{const p=prod(e.target.dataset.e);if(!p)return;
+ editando=p.cod;$('cod').value=p.cod;$('cod').readOnly=true;$('nom').value=p.nom;$('pre').value=(p.pre/100).toFixed(2);$('can').value=p.can;
+ $('ftit').textContent='Modificar producto';$('guardar').textContent='Guardar cambios';$('cancelar').hidden=false;$('nom').focus()};
+$('fi').onsubmit=e=>{e.preventDefault();
+ const p=prod($('sel').value),q=Number($('qty').value);if(!p)return;
+ const i=carro.find(x=>x.cod===p.cod),ya=i?i.q:0;
+ if(ya+q>p.can)return aviso(`Stock insuficiente: quedan ${p.can} de ${p.nom}.`,true);
+ if(i)i.q+=q;else carro.push({cod:p.cod,nom:p.nom,pre:p.pre,q});
+ aviso('');$('qty').value=1;pintar()};
+$('tc').onclick=e=>{if(e.target.dataset.q===undefined)return;carro.splice(Number(e.target.dataset.q),1);pintar()};
+$('registrar').onclick=()=>{
+ if(!carro.length)return aviso('Agrega al menos un producto.',true);
+ if(carro.some(i=>!prod(i.cod)||i.q>prod(i.cod).can))return aviso('El stock cambió; revisa la venta.',true);
+ carro.forEach(i=>prod(i.cod).can-=i.q);
+ db.v.push({n:db.v.length+1,f:Date.now(),items:carro,total:carro.reduce((t,i)=>t+i.q*i.pre,0)});
+ carro=[];aviso('Venta registrada y existencias actualizadas.');guardarDB();pintar()};
+ver('prod');
+</script>
+</body>
+</html>
