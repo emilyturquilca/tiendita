@@ -258,7 +258,7 @@
                 <!-- Formulario para agregar productos a la venta -->
                 <form id="fi" class="f">
                     <label>Producto<select id="sel" required></select></label>
-                    <label>Cantidad<input id="qty" type="number" min="1" step="1" value="1" required></label>
+                    <label>Cantidad<input id="qty" type="number" min="0" step="1" value="1" required></label>
                     <button>Agregar a la venta</button>
                 </form>
                 <div class="w">
@@ -312,9 +312,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
 
-        // =========================================
-        // CONEXIÓN: pega aquí los datos de tu proyecto
-        // =========================================
+        // =========
         const SUPABASE_URL = 'https://wcoszwktbnvgtxvjllgy.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_DcG-iq-PeQWidpvftWnhpA_iJQt1gou';
 
