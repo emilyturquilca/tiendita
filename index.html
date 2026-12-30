@@ -1,117 +1,1156 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tienda virtual</title>
-<meta name="claude:search" content="Sistema básico de tienda virtual en español. Permite registrar, buscar y modificar productos, registrar ventas con varios productos, descontar existencias y ver las ventas y el total del día. Diseño sencillo con tres pestañas; también sirve como punto de venta e inventario.">
-<style>
-:root{color-scheme:light;--bg:#f3f6f5;--s:#fff;--t:#17262b;--m:#5a6b70;--l:#cfdad8;--a:#0b6e69;--at:#fff;--e:#a62b2b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101b1e;--s:#182529;--t:#e4eeec;--m:#9bb0b3;--l:#304448;--a:#57c2b8;--at:#08201e;--e:#ff9d94}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#101b1e;--s:#182529;--t:#e4eeec;--m:#9bb0b3;--l:#304448;--a:#57c2b8;--at:#08201e;--e:#ff9d94}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 system-ui,sans-serif}
-main{max-width:52rem;margin:auto;padding:1rem}h1{margin:.3rem 0}h2{font-size:1.05rem;margin:0 0 .7rem}
-nav{display:flex;gap:.3rem;border-bottom:2px solid var(--l);margin-bottom:1rem}
-nav button{background:none;color:var(--m);border-radius:6px 6px 0 0}nav button[aria-selected=true]{background:var(--a);color:var(--at)}
-section{background:var(--s);border:1px solid var(--l);border-radius:8px;padding:1rem;margin-bottom:1rem}
-.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;align-items:end}
-label{font-size:.85rem;color:var(--m)}input,select{width:100%;padding:.5rem;font:inherit;border:1px solid var(--l);border-radius:6px;background:var(--bg);color:var(--t)}
-button{font:inherit;padding:.5rem .9rem;border:0;border-radius:6px;background:var(--a);color:var(--at);cursor:pointer}
-.w{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:.7rem}th,td{text-align:left;padding:.45rem;border-bottom:1px solid var(--l)}.n{text-align:right}
-.total{font-size:1.6rem;font-weight:700;text-align:right;margin:.7rem 0}#msg{min-height:1.5em;color:var(--a)}#msg.err{color:var(--e)}[hidden]{display:none}
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Tienda virtual</title>
+    <meta name="description" content="Sistema de gestión de tienda virtual para registrar productos, controlar inventario y administrar ventas.">
+    <style>
+       
+        :root {
+            color-scheme: light;
+            --bg: #f3f6f5; /* Color de fondo */
+            --s: #fff;     /* Color de las secciones */
+            --t: #17262b;  /* Color del texto */
+            --m: #5a6b70;  /* Color secundario */
+            --l: #cfdad8;  /* Color de los bordes */
+            --a: #0b6e69;  /* Color principal de botones */
+            --at: #fff;    /* Color del texto de botones */
+            --e: #a62b2b;  /* Color para mensajes de error */
+
+            /* Evita problemas con los tamaños de los elementos */
+            box-sizing: border-box;
+
+            /* Respeta los espacios de seguridad de la pantalla */
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        /* Cambia los colores cuando el dispositivo
+           tiene activado el modo oscuro */
+        @media (prefers-color-scheme: dark) {
+
+            :root:not([data-theme=light]) {
+                color-scheme: dark;
+
+                --bg: #101b1e;
+                --s: #182529;
+                --t: #e4eeec;
+                --m: #9bb0b3;
+                --l: #304448;
+                --a: #57c2b8;
+                --at: #08201e;
+                --e: #ff9d94;
+            }
+        }
+
+        /* Permite establecer manualmente el modo oscuro */
+        :root[data-theme=dark] {
+            color-scheme: dark;
+
+            --bg: #101b1e;
+            --s: #182529;
+            --t: #e4eeec;
+            --m: #9bb0b3;
+            --l: #304448;
+            --a: #57c2b8;
+            --at: #08201e;
+            --e: #ff9d94;
+        }
+
+ 
+        /* Aplica box-sizing a todos los elementos */
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Configuración general del cuerpo de la página */
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--t);
+            font: 16px/1.45 system-ui, sans-serif;
+        }
+
+        /* Limita el ancho del contenido y lo centra */
+        main {
+            max-width: 52rem;
+            margin: auto;
+            padding: 1rem;
+        }
+
+        /* Estilos del título principal */
+        h1 {
+            margin: .3rem 0;
+        }
+
+        /* Estilos de los subtítulos */
+        h2 {
+            font-size: 1.05rem;
+            margin: 0 0 .7rem;
+        }
+
+        /* =========================================
+          DISEÑO DEL MENÚ DE NAVEGACIÓN
+           ========================================= */
+
+        /* Coloca las pestañas una al lado de otra */
+        nav {
+            display: flex;
+            gap: .3rem;
+            border-bottom: 2px solid var(--l);
+            margin-bottom: 1rem;
+        }
+
+        /* Diseño de los botones de navegación */
+        nav button {
+            background: none;
+            color: var(--m);
+            border-radius: 6px 6px 0 0;
+        }
+
+        /* Resalta la pestaña seleccionada */
+        nav button[aria-selected=true] {
+            background: var(--a);
+            color: var(--at);
+        }
+
+        /* =========================================
+           DISEÑO DE LAS SECCIONES
+           ========================================= */
+
+        /* Diseño de cada sección de la tienda */
+        section {
+            background: var(--s);
+            border: 1px solid var(--l);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Organiza los formularios en columnas */
+        .f {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+            gap: .6rem;
+            align-items: end;
+        }
+
+        /* Diseño de las etiquetas de los formularios */
+        label {
+            font-size: .85rem;
+            color: var(--m);
+        }
+
+        /* =========================================
+           DISEÑO DE CAMPOS Y BOTONES
+           ========================================= */
+
+        /* Diseño de los campos de entrada y listas */
+        input, select {
+            width: 100%;
+            padding: .5rem;
+            font: inherit;
+            border: 1px solid var(--l);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--t);
+        }
+
+        /* Diseño general de los botones */
+        button {
+            font: inherit;
+            padding: .5rem .9rem;
+            border: 0;
+            border-radius: 6px;
+            background: var(--a);
+            color: var(--at);
+            cursor: pointer;
+        }
+
+        /* =========================================
+           DISEÑO DE LAS TABLAS
+           ========================================= */
+
+        /* Permite desplazar las tablas horizontalmente */
+        .w {
+            overflow-x: auto;
+        }
+
+        /* Configuración general de las tablas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: .7rem;
+        }
+
+        /* Alineación y separación de las celdas */
+        th, td {
+            text-align: left;
+            padding: .45rem;
+            border-bottom: 1px solid var(--l);
+        }
+
+        /* Alinea los números hacia la derecha */
+        .n {
+            text-align: right;
+        }
+
+        /* =========================================
+           DISEÑO DE LOS IMPORTES Y MENSAJES
+           ========================================= */
+
+        /* Resalta los importes de dinero */
+        .total {
+            font-size: 1.6rem;
+            font-weight: 700;
+            text-align: right;
+            margin: .7rem 0;
+        }
+
+        /* Espacio y color de los mensajes */
+        #msg {
+            min-height: 1.5em;
+            color: var(--a);
+        }
+
+        /* Cambia el color cuando existe un error */
+        #msg.err {
+            color: var(--e);
+        }
+
+        /* Oculta los elementos que tienen el atributo hidden */
+        [hidden] {
+            display: none;
+        }
+
+    </style>
 </head>
+
 <body>
-<main>
-<h1>Tienda virtual</h1>
-<nav id="nav"><button data-v="prod">Productos</button><button data-v="venta">Nueva venta</button><button data-v="hist">Ventas</button></nav>
-<div id="msg" role="status"></div>
 
-<div id="prod">
-<section><h2 id="ftit">Registrar producto</h2>
-<form id="fp" class="f">
-<label>Código<input id="cod" required></label>
-<label>Nombre<input id="nom" required></label>
-<label>Precio (S/)<input id="pre" type="number" min="0.01" step="0.01" required></label>
-<label>Cantidad<input id="can" type="number" min="0" step="1" required></label>
-<button id="guardar">Registrar</button>
-<button type="button" id="cancelar" hidden>Cancelar</button>
-</form></section>
-<section><h2>Productos</h2>
-<input id="buscar" placeholder="Buscar por nombre o código" aria-label="Buscar por nombre o código">
-<div class="w"><table><thead><tr><th>Código</th><th>Nombre</th><th class="n">Precio</th><th class="n">Stock</th><th></th></tr></thead><tbody id="tp"></tbody></table></div>
-</section>
-</div>
+    <!-- =========================================
+        CONTENEDOR PRINCIPAL
+         ========================================= -->
 
-<div id="venta" hidden><section><h2>Nueva venta</h2>
-<form id="fi" class="f">
-<label>Producto<select id="sel" required></select></label>
-<label>Cantidad<input id="qty" type="number" min="1" step="1" value="1" required></label>
-<button>Agregar a la venta</button>
-</form>
-<div class="w"><table><thead><tr><th>Producto</th><th class="n">Cantidad</th><th class="n">Precio</th><th class="n">Importe</th><th></th></tr></thead><tbody id="tc"></tbody></table></div>
-<div class="total" id="imp"></div>
-<button id="registrar">Registrar venta</button>
-</section></div>
+    <main>
 
-<div id="hist" hidden><section><h2>Total de ventas de hoy</h2><div class="total" id="hoy"></div></section>
-<section><h2>Ventas realizadas</h2>
-<div class="w"><table><thead><tr><th>N.º</th><th>Fecha</th><th>Detalle</th><th class="n">Importe</th></tr></thead><tbody id="tv"></tbody></table></div>
-</section></div>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-let db={p:[],v:[]},carro=[],editando=null;
-try{db=JSON.parse(localStorage.getItem('tienda'))||db}catch(e){}
-const guardarDB=()=>{try{localStorage.setItem('tienda',JSON.stringify(db))}catch(e){aviso('No se pudo guardar en este navegador.',true)}};
-const soles=c=>'S/ '+(c/100).toFixed(2);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const prod=c=>db.p.find(p=>p.cod===c);
-function aviso(t,err){$('msg').textContent=t;$('msg').className=err?'err':''}
-const fila=a=>a.join('')||'<tr><td colspan="5">Sin registros todavía.</td></tr>';
+        <!-- Título principal de la aplicación -->
+        <h1>Tienda virtual</h1>
 
-function pintar(){
- const q=$('buscar').value.trim().toLowerCase();
- $('tp').innerHTML=fila(db.p.filter(p=>(p.cod+' '+p.nom).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.cod)}</td><td>${esc(p.nom)}</td><td class="n">${soles(p.pre)}</td><td class="n">${p.can}</td><td><button data-e="${esc(p.cod)}">Modificar</button></td></tr>`));
- const s=$('sel').value;
- $('sel').innerHTML='<option value="">Elegir…</option>'+db.p.filter(p=>p.can>0).map(p=>`<option value="${esc(p.cod)}">${esc(p.cod)} - ${esc(p.nom)} (${p.can})</option>`).join('');
- $('sel').value=s;
- $('tc').innerHTML=fila(carro.map((i,k)=>`<tr><td>${esc(i.nom)}</td><td class="n">${i.q}</td><td class="n">${soles(i.pre)}</td><td class="n">${soles(i.q*i.pre)}</td><td><button data-q="${k}">Quitar</button></td></tr>`));
- $('imp').textContent='Importe: '+soles(carro.reduce((t,i)=>t+i.q*i.pre,0));
- const hoy=new Date().toDateString();
- $('hoy').textContent=soles(db.v.filter(v=>new Date(v.f).toDateString()===hoy).reduce((t,v)=>t+v.total,0));
- $('tv').innerHTML=fila(db.v.map(v=>`<tr><td>${v.n}</td><td>${new Date(v.f).toLocaleString('es-PE')}</td><td>${v.items.map(i=>i.q+' × '+esc(i.nom)).join('<br>')}</td><td class="n">${soles(v.total)}</td></tr>`).reverse());
-}
-function ver(v){for(const x of ['prod','venta','hist'])$(x).hidden=x!==v;for(const b of $('nav').children)b.setAttribute('aria-selected',b.dataset.v===v);aviso('');pintar()}
-function limpiar(){editando=null;$('fp').reset();$('cod').readOnly=false;$('ftit').textContent='Registrar producto';$('guardar').textContent='Registrar';$('cancelar').hidden=true}
+        <!-- =========================================
+             10. MENÚ PRINCIPAL
+             ========================================= -->
 
-$('nav').onclick=e=>e.target.dataset.v&&ver(e.target.dataset.v);
-$('buscar').oninput=pintar;
-$('cancelar').onclick=limpiar;
-$('fp').onsubmit=e=>{e.preventDefault();
- const d={cod:$('cod').value.trim(),nom:$('nom').value.trim(),pre:Math.round($('pre').value*100),can:Number($('can').value)};
- if(!d.cod||!d.nom)return aviso('Completa código y nombre.',true);
- if(!editando&&db.p.some(p=>p.cod.toLowerCase()===d.cod.toLowerCase()))return aviso('Ese código ya existe.',true);
- if(editando)Object.assign(prod(editando),d);else db.p.push(d);
- aviso(editando?'Producto modificado.':'Producto registrado.');
- carro=[];guardarDB();limpiar();pintar()};
-$('tp').onclick=e=>{const p=prod(e.target.dataset.e);if(!p)return;
- editando=p.cod;$('cod').value=p.cod;$('cod').readOnly=true;$('nom').value=p.nom;$('pre').value=(p.pre/100).toFixed(2);$('can').value=p.can;
- $('ftit').textContent='Modificar producto';$('guardar').textContent='Guardar cambios';$('cancelar').hidden=false;$('nom').focus()};
-$('fi').onsubmit=e=>{e.preventDefault();
- const p=prod($('sel').value),q=Number($('qty').value);if(!p)return;
- const i=carro.find(x=>x.cod===p.cod),ya=i?i.q:0;
- if(ya+q>p.can)return aviso(`Stock insuficiente: quedan ${p.can} de ${p.nom}.`,true);
- if(i)i.q+=q;else carro.push({cod:p.cod,nom:p.nom,pre:p.pre,q});
- aviso('');$('qty').value=1;pintar()};
-$('tc').onclick=e=>{if(e.target.dataset.q===undefined)return;carro.splice(Number(e.target.dataset.q),1);pintar()};
-$('registrar').onclick=()=>{
- if(!carro.length)return aviso('Agrega al menos un producto.',true);
- if(carro.some(i=>!prod(i.cod)||i.q>prod(i.cod).can))return aviso('El stock cambió; revisa la venta.',true);
- carro.forEach(i=>prod(i.cod).can-=i.q);
- db.v.push({n:db.v.length+1,f:Date.now(),items:carro,total:carro.reduce((t,i)=>t+i.q*i.pre,0)});
- carro=[];aviso('Venta registrada y existencias actualizadas.');guardarDB();pintar()};
-ver('prod');
-</script>
+        <!-- Permite cambiar entre las tres secciones -->
+        <nav id="nav">
+
+            <!-- Pestaña para administrar productos -->
+            <button data-v="prod">Productos</button>
+
+            <!-- Pestaña para realizar nuevas ventas -->
+            <button data-v="venta">Nueva venta</button>
+
+            <!-- Pestaña para consultar las ventas -->
+            <button data-v="hist">Ventas</button>
+
+        </nav>
+
+        <!-- Aquí aparecen los mensajes de confirmación o error -->
+        <div id="msg" role="status"></div>
+
+
+        <!-- =========================================
+              SECCIÓN DE PRODUCTOS
+             ========================================= -->
+
+        <div id="prod">
+
+            <!-- Formulario para registrar o modificar productos -->
+            <section>
+
+                <!-- Título que cambia cuando modificamos un producto -->
+                <h2 id="ftit">Registrar producto</h2>
+
+                <form id="fp" class="f">
+
+                    <!-- Campo para ingresar el código del producto -->
+                    <label>
+                        Código
+                        <input id="cod" required>
+                    </label>
+
+                    <!-- Campo para ingresar el nombre del producto -->
+                    <label>
+                        Nombre
+                        <input id="nom" required>
+                    </label>
+
+                    <!-- Campo para ingresar el precio del producto -->
+                    <label>
+                        Precio (S/)
+                        <input id="pre" type="number" min="0.01" step="0.01" required>
+                    </label>
+
+                    <!-- Campo para ingresar la cantidad disponible -->
+                    <label>
+                        Cantidad
+                        <input id="can" type="number" min="0" step="1" required>
+                    </label>
+
+                    <!-- Botón para guardar un producto -->
+                    <button id="guardar">Registrar</button>
+
+                    <!-- Botón para cancelar una modificación -->
+                    <button type="button" id="cancelar" hidden>Cancelar</button>
+
+                </form>
+            </section>
+
+
+            <!-- Tabla donde se muestran los productos registrados -->
+            <section>
+
+                <h2>Productos</h2>
+
+                <!-- Campo para buscar productos por nombre o código -->
+                <input id="buscar"
+                       placeholder="Buscar por nombre o código"
+                       aria-label="Buscar por nombre o código">
+
+                <!-- Contenedor de la tabla -->
+                <div class="w">
+
+                    <table>
+
+                        <!-- Encabezados de la tabla -->
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th class="n">Precio</th>
+                                <th class="n">Stock</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <!-- Aquí JavaScript coloca los productos -->
+                        <tbody id="tp"></tbody>
+
+                    </table>
+
+                </div>
+            </section>
+
+        </div>
+
+
+        <!-- =========================================
+             SECCIÓN DE NUEVA VENTA
+             ========================================= -->
+
+        <!-- Esta sección comienza oculta -->
+        <div id="venta" hidden>
+
+            <section>
+
+                <h2>Nueva venta</h2>
+
+                <!-- Formulario para agregar productos al carrito -->
+                <form id="fi" class="f">
+
+                    <!-- Lista de productos disponibles -->
+                    <label>
+                        Producto
+                        <select id="sel" required></select>
+                    </label>
+
+                    <!-- Cantidad que desea comprar el cliente -->
+                    <label>
+                        Cantidad
+                        <input id="qty" type="number" min="1" step="1" value="1" required>
+                    </label>
+
+                    <!-- Botón para agregar el producto al carrito -->
+                    <button>Agregar a la venta</button>
+
+                </form>
+
+
+                <!-- Tabla que muestra los productos de la venta -->
+                <div class="w">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th class="n">Cantidad</th>
+                                <th class="n">Precio</th>
+                                <th class="n">Importe</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <!-- Aquí aparecen los productos agregados al carrito -->
+                        <tbody id="tc"></tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- Muestra el importe total de la venta -->
+                <div class="total" id="imp"></div>
+
+                <!-- Botón que confirma y registra la venta -->
+                <button id="registrar">Registrar venta</button>
+
+            </section>
+
+        </div>
+
+
+        <!-- =========================================
+             SECCIÓN DE HISTORIAL DE VENTAS
+             ========================================= -->
+
+        <!-- Esta sección también comienza oculta -->
+        <div id="hist" hidden>
+
+            <!-- Muestra el total vendido durante el día -->
+            <section>
+
+                <h2>Total de ventas de hoy</h2>
+
+                <div class="total" id="hoy"></div>
+
+            </section>
+
+
+            <!-- Tabla con el historial de ventas realizadas -->
+            <section>
+
+                <h2>Ventas realizadas</h2>
+
+                <div class="w">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>N.º</th>
+                                <th>Fecha</th>
+                                <th>Detalle</th>
+                                <th class="n">Importe</th>
+                            </tr>
+                        </thead>
+
+                        <!-- JavaScript coloca aquí las ventas registradas -->
+                        <tbody id="tv"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- =========================================
+          INICIO DEL JAVASCRIPT
+         Aquí se controla el funcionamiento de la tienda
+         ========================================= -->
+
+    <script>
+
+        // Función que permite buscar elementos HTML por su ID.
+        const $ = id => document.getElementById(id);
+
+
+        // =========================================
+        // 15. VARIABLES PRINCIPALES
+        // =========================================
+
+        // db almacena los productos (p) y las ventas (v).
+        let db = {
+            p: [],
+            v: []
+        };
+
+        // carro almacena temporalmente los productos de una venta.
+        let carro = [];
+
+        // editando guarda el código del producto que estamos modificando.
+        let editando = null;
+
+
+        // =========================================
+        //  CARGAR LOS DATOS GUARDADOS
+        // =========================================
+
+        // Intenta recuperar la información almacenada en el navegador.
+        try {
+
+            db = JSON.parse(localStorage.getItem('tienda')) || db;
+
+        } catch (e) {
+
+            // Si ocurre un error, se mantienen los datos iniciales.
+        }
+
+
+        // =========================================
+        //  GUARDAR INFORMACIÓN
+        // =========================================
+
+        // Guarda los productos y las ventas en localStorage.
+        const guardarDB = () => {
+
+            try {
+
+                // Convierte los datos a texto JSON y los almacena.
+                localStorage.setItem('tienda', JSON.stringify(db));
+
+            } catch (e) {
+
+                // Muestra un mensaje si no se pueden guardar los datos.
+                aviso('No se pudo guardar en este navegador.', true);
+
+            }
+        };
+
+
+        // =========================================
+        //  CONVERTIR PRECIOS A SOLES
+        // =========================================
+
+        // Convierte los céntimos a soles y muestra dos decimales.
+        // Por ejemplo: 1500 se convierte en S/ 15.00.
+        const soles = c => 'S/ ' + (c / 100).toFixed(2);
+
+
+        // =========================================
+        // PROTEGER LOS TEXTOS INGRESADOS
+        // =========================================
+
+        // Reemplaza caracteres especiales para evitar
+        // que los textos ingresados se interpreten como HTML.
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;'
+        }[c]));
+
+
+        // =========================================
+        // BUSCAR UN PRODUCTO POR SU CÓDIGO
+        // =========================================
+
+        // Busca un producto dentro de la lista de productos.
+        const prod = c => db.p.find(p => p.cod === c);
+
+
+        // =========================================
+        //  MOSTRAR MENSAJES
+        // =========================================
+
+        // Muestra mensajes de confirmación o mensajes de error.
+        function aviso(t, err) {
+
+            // Coloca el mensaje dentro del elemento msg.
+            $('msg').textContent = t;
+
+            // Si err es verdadero, aplica el estilo de error.
+            $('msg').className = err ? 'err' : '';
+
+        }
+
+
+        // =========================================
+        // MOSTRAR FILAS DE LAS TABLAS
+        // =========================================
+
+        // Une las filas de una tabla.
+        // Si no existen registros, muestra un mensaje.
+        const fila = a => a.join('') ||
+            '<tr><td colspan="5">Sin registros todavía.</td></tr>';
+
+
+        // =========================================
+        //  ACTUALIZAR LA INFORMACIÓN DE LA TIENDA
+        // =========================================
+
+        function pintar() {
+
+            // Obtiene el texto que el usuario escribió en el buscador.
+            const q = $('buscar').value.trim().toLowerCase();
+
+
+            // -----------------------------------------
+            // Mostrar productos registrados
+            // -----------------------------------------
+
+            // Filtra los productos por código o nombre.
+            // Después crea las filas de la tabla de productos.
+            $('tp').innerHTML = fila(
+                db.p.filter(p =>
+                    (p.cod + ' ' + p.nom).toLowerCase().includes(q)
+                ).map(p => `
+
+                    <tr>
+
+                        <td>${esc(p.cod)}</td>
+
+                        <td>${esc(p.nom)}</td>
+
+                        <td class="n">${soles(p.pre)}</td>
+
+                        <td class="n">${p.can}</td>
+
+                        <td>
+                            <button data-e="${esc(p.cod)}">
+                                Modificar
+                            </button>
+                        </td>
+
+                    </tr>
+
+                `)
+            );
+
+
+            // -----------------------------------------
+            // Actualizar lista de productos disponibles
+            // -----------------------------------------
+
+            // Guarda temporalmente el producto seleccionado.
+            const s = $('sel').value;
+
+            // Muestra solamente productos que tienen stock disponible.
+            $('sel').innerHTML =
+                '<option value="">Elegir…</option>' +
+                db.p.filter(p => p.can > 0).map(p => `
+
+                    <option value="${esc(p.cod)}">
+                        ${esc(p.cod)} - ${esc(p.nom)} (${p.can})
+                    </option>
+
+                `).join('');
+
+            // Intenta mantener el producto seleccionado anteriormente.
+            $('sel').value = s;
+
+
+            // -----------------------------------------
+            // Mostrar productos del carrito
+            // -----------------------------------------
+
+            // Crea las filas de los productos agregados a la venta.
+            $('tc').innerHTML = fila(
+                carro.map((i, k) => `
+
+                    <tr>
+
+                        <td>${esc(i.nom)}</td>
+
+                        <td class="n">${i.q}</td>
+
+                        <td class="n">${soles(i.pre)}</td>
+
+                        <td class="n">${soles(i.q * i.pre)}</td>
+
+                        <td>
+                            <button data-q="${k}">
+                                Quitar
+                            </button>
+                        </td>
+
+                    </tr>
+
+                `)
+            );
+
+
+            // -----------------------------------------
+            // Calcular importe total del carrito
+            // -----------------------------------------
+
+            // Multiplica el precio por la cantidad
+            // de cada producto y suma todos los importes.
+            $('imp').textContent =
+                'Importe: ' +
+                soles(
+                    carro.reduce((t, i) => t + i.q * i.pre, 0)
+                );
+
+
+            // -----------------------------------------
+            // Calcular las ventas del día
+            // -----------------------------------------
+
+            // Obtiene la fecha actual.
+            const hoy = new Date().toDateString();
+
+            // Suma las ventas que corresponden al día actual.
+            $('hoy').textContent = soles(
+                db.v.filter(v =>
+                    new Date(v.f).toDateString() === hoy
+                ).reduce((t, v) => t + v.total, 0)
+            );
+
+
+            // -----------------------------------------
+            // Mostrar historial de ventas
+            // -----------------------------------------
+
+            // Recorre todas las ventas y genera sus filas.
+            $('tv').innerHTML = fila(
+
+                db.v.map(v => `
+
+                    <tr>
+
+                        <!-- Número de venta -->
+                        <td>${v.n}</td>
+
+                        <!-- Fecha y hora de la venta -->
+                        <td>${new Date(v.f).toLocaleString('es-PE')}</td>
+
+                        <!-- Detalle de productos vendidos -->
+                        <td>
+                            ${v.items.map(i =>
+                                i.q + ' × ' + esc(i.nom)
+                            ).join('<br>')}
+                        </td>
+
+                        <!-- Importe total de la venta -->
+                        <td class="n">${soles(v.total)}</td>
+
+                    </tr>
+
+                `).reverse()
+            );
+
+        }
+
+
+        // =========================================
+        //  CAMBIAR ENTRE LAS PESTAÑAS
+        // =========================================
+
+        function ver(v) {
+
+            // Muestra solamente la sección seleccionada.
+            // Las otras dos se ocultan.
+            for (const x of ['prod', 'venta', 'hist']) {
+
+                $(x).hidden = x !== v;
+
+            }
+
+            // Actualiza visualmente el botón seleccionado.
+            for (const b of $('nav').children) {
+
+                b.setAttribute(
+                    'aria-selected',
+                    b.dataset.v === v
+                );
+
+            }
+
+            // Limpia los mensajes anteriores.
+            aviso('');
+
+            // Actualiza las tablas y los datos.
+            pintar();
+
+        }
+
+
+        // =========================================
+        //  LIMPIAR EL FORMULARIO DE PRODUCTOS
+        // =========================================
+
+        function limpiar() {
+
+            // Indica que no se está modificando ningún producto.
+            editando = null;
+
+            // Limpia todos los campos del formulario.
+            $('fp').reset();
+
+            // Permite volver a escribir el código.
+            $('cod').readOnly = false;
+
+            // Cambia el título del formulario.
+            $('ftit').textContent = 'Registrar producto';
+
+            // Cambia el texto del botón.
+            $('guardar').textContent = 'Registrar';
+
+            // Oculta el botón cancelar.
+            $('cancelar').hidden = true;
+
+        }
+
+
+        // =========================================
+        //  EVENTOS DE NAVEGACIÓN
+        // =========================================
+
+        // Detecta cuando se presiona una pestaña del menú.
+        $('nav').onclick = e => {
+
+            // Comprueba que el botón tenga un valor data-v.
+            // Después llama a la función ver().
+            e.target.dataset.v && ver(e.target.dataset.v);
+
+        };
+
+
+        // =========================================
+        // BUSCADOR DE PRODUCTOS
+        // =========================================
+
+        // Cada vez que el usuario escribe,
+        // actualiza la tabla y filtra los productos.
+        $('buscar').oninput = pintar;
+
+
+        // =========================================
+        //  CANCELAR MODIFICACIÓN
+        // =========================================
+
+        // Cuando se presiona cancelar, limpia el formulario.
+        $('cancelar').onclick = limpiar;
+
+
+        // =========================================
+        // REGISTRAR Y MODIFICAR PRODUCTOS
+        // =========================================
+
+        // Se ejecuta cuando se envía el formulario de productos.
+        $('fp').onsubmit = e => {
+
+            // Evita que la página se recargue.
+            e.preventDefault();
+
+
+            // Obtiene los datos ingresados en el formulario.
+            const d = {
+
+                // Código del producto.
+                cod: $('cod').value.trim(),
+
+                // Nombre del producto.
+                nom: $('nom').value.trim(),
+
+                // Convierte el precio a céntimos.
+                pre: Math.round($('pre').value * 100),
+
+                // Convierte la cantidad a número.
+                can: Number($('can').value)
+
+            };
+
+
+            // Comprueba que el código y nombre no estén vacíos.
+            if (!d.cod || !d.nom) {
+
+                return aviso('Completa código y nombre.', true);
+
+            }
+
+
+            // Evita registrar dos productos con el mismo código.
+            // Esta validación se realiza cuando es un producto nuevo.
+            if (!editando &&
+                db.p.some(p =>
+                    p.cod.toLowerCase() === d.cod.toLowerCase()
+                )) {
+
+                return aviso('Ese código ya existe.', true);
+
+            }
+
+
+            // Si estamos modificando un producto existente,
+            // actualiza sus datos.
+            if (editando) {
+
+                Object.assign(prod(editando), d);
+
+            } else {
+
+                // Si es un producto nuevo, lo agrega al inventario.
+                db.p.push(d);
+
+            }
+
+
+            // Muestra un mensaje según la operación realizada.
+            aviso(
+                editando
+                    ? 'Producto modificado.'
+                    : 'Producto registrado.'
+            );
+
+            // Vacía el carrito después de modificar o registrar.
+            carro = [];
+
+            // Guarda los cambios en el navegador.
+            guardarDB();
+
+            // Limpia el formulario.
+            limpiar();
+
+            // Actualiza las tablas.
+            pintar();
+
+        };
+
+
+        // =========================================
+        //  MODIFICAR PRODUCTOS
+        // =========================================
+
+        // Detecta cuando se presiona el botón Modificar.
+        $('tp').onclick = e => {
+
+            // Busca el producto usando el código del botón.
+            const p = prod(e.target.dataset.e);
+
+            // Si no encuentra el producto, termina la operación.
+            if (!p) return;
+
+
+            // Guarda el código del producto que se modificará.
+            editando = p.cod;
+
+            // Coloca los datos actuales en el formulario.
+            $('cod').value = p.cod;
+
+            // Bloquea el código para evitar cambiarlo.
+            $('cod').readOnly = true;
+
+            // Coloca el nombre actual.
+            $('nom').value = p.nom;
+
+            // Coloca el precio actual.
+            $('pre').value = (p.pre / 100).toFixed(2);
+
+            // Coloca la cantidad disponible.
+            $('can').value = p.can;
+
+
+            // Cambia el título del formulario.
+            $('ftit').textContent = 'Modificar producto';
+
+            // Cambia el texto del botón principal.
+            $('guardar').textContent = 'Guardar cambios';
+
+            // Muestra el botón cancelar.
+            $('cancelar').hidden = false;
+
+            // Coloca el cursor en el campo nombre.
+            $('nom').focus();
+
+        };
+
+
+        // =========================================
+        //  AGREGAR PRODUCTOS A UNA VENTA
+        // =========================================
+
+        // Se ejecuta cuando se envía el formulario de venta.
+        $('fi').onsubmit = e => {
+
+            // Evita que la página se recargue.
+            e.preventDefault();
+
+
+            // Busca el producto seleccionado.
+            const p = prod($('sel').value);
+
+            // Obtiene la cantidad que desea agregar.
+            const q = Number($('qty').value);
+
+            // Si no se seleccionó un producto, termina.
+            if (!p) return;
+
+
+            // Busca si el producto ya existe en el carrito.
+            const i = carro.find(x => x.cod === p.cod);
+
+            // Obtiene la cantidad que ya está en el carrito.
+            const ya = i ? i.q : 0;
+
+
+            // Comprueba que no se solicite más cantidad
+            // de la que existe en el inventario.
+            if (ya + q > p.can) {
+
+                return aviso(
+                    `Stock insuficiente: quedan ${p.can} de ${p.nom}.`,
+                    true
+                );
+
+            }
+
+
+            // Si el producto ya está en el carrito,
+            // aumenta su cantidad.
+            if (i) {
+
+                i.q += q;
+
+            } else {
+
+                // Si no existe, lo agrega al carrito.
+                carro.push({
+                    cod: p.cod,
+                    nom: p.nom,
+                    pre: p.pre,
+                    q
+                });
+
+            }
+
+
+            // Limpia el mensaje anterior.
+            aviso('');
+
+            // Restablece la cantidad a uno.
+            $('qty').value = 1;
+
+            // Actualiza el carrito y el importe.
+            pintar();
+
+        };
+
+
+        // =========================================
+        //  QUITAR PRODUCTOS DEL CARRITO
+        // =========================================
+
+        // Detecta cuando se presiona el botón Quitar.
+        $('tc').onclick = e => {
+
+            // Comprueba que el botón tenga un índice de producto.
+            if (e.target.dataset.q === undefined) return;
+
+            // Elimina el producto seleccionado del carrito.
+            carro.splice(Number(e.target.dataset.q), 1);
+
+            // Actualiza la tabla y el importe.
+            pintar();
+
+        };
+
+
+        // =========================================
+        //  REGISTRAR UNA VENTA
+        // =========================================
+
+        // Se ejecuta cuando se presiona Registrar venta.
+        $('registrar').onclick = () => {
+
+
+            // Comprueba que el carrito tenga productos.
+            if (!carro.length) {
+
+                return aviso(
+                    'Agrega al menos un producto.',
+                    true
+                );
+
+            }
+
+
+            // Comprueba nuevamente que exista suficiente stock.
+            // También verifica que los productos sigan registrados.
+            if (carro.some(i =>
+                !prod(i.cod) || i.q > prod(i.cod).can
+            )) {
+
+                return aviso(
+                    'El stock cambió; revisa la venta.',
+                    true
+                );
+
+            }
+
+
+            // -----------------------------------------
+            // Descontar existencias del inventario
+            // -----------------------------------------
+
+            // Recorre los productos vendidos y resta
+            // la cantidad correspondiente al inventario.
+            carro.forEach(i => {
+
+                prod(i.cod).can -= i.q;
+
+            });
+
+
+            // -----------------------------------------
+            // Guardar la información de la venta
+            // -----------------------------------------
+
+            // Agrega una nueva venta al historial.
+            db.v.push({
+
+                // Número correlativo de la venta.
+                n: db.v.length + 1,
+
+                // Fecha y hora actual.
+                f: Date.now(),
+
+                // Productos que forman parte de la venta.
+                items: carro,
+
+                // Suma los importes de todos los productos.
+                total: carro.reduce(
+                    (t, i) => t + i.q * i.pre,
+                    0
+                )
+
+            });
+
+
+            // -----------------------------------------
+            // Finalizar la venta
+            // -----------------------------------------
+
+            // Limpia el carrito después de registrar la venta.
+            carro = [];
+
+            // Muestra el mensaje de confirmación.
+            aviso('Venta registrada y existencias actualizadas.');
+
+            // Guarda los cambios en el navegador.
+            guardarDB();
+
+            // Actualiza las tablas y los totales.
+            pintar();
+
+        };
+
+
+        // =========================================
+        // INICIAR LA APLICACIÓN
+        // =========================================
+
+        // Al abrir la tienda, muestra primero
+        // la sección de productos.
+        ver('prod');
+
+    </script>
+
 </body>
 </html>
