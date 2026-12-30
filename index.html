@@ -205,15 +205,26 @@
     <main>
         <h1>Tienda virtual</h1>
 
+        <!-- INICIO DE SESIÓN -->
+        <section id="acceso">
+            <h2>Iniciar sesión</h2>
+            <form id="fl" class="f">
+                <label>Correo<input id="correo" type="email" autocomplete="username" required></label>
+                <label>Contraseña<input id="clave" type="password" autocomplete="current-password" required></label>
+                <button>Entrar</button>
+            </form>
+        </section>
+        <button id="salir" hidden>Cerrar sesión</button>
+
         <!-- MENÚ: cambia entre las tres secciones -->
-        <nav id="nav"><button data-v="prod">Productos</button><button data-v="venta">Nueva venta</button><button data-v="hist">Ventas</button></nav>
+        <nav id="nav" hidden><button data-v="prod">Productos</button><button data-v="venta">Nueva venta</button><button data-v="hist">Ventas</button></nav>
 
         <!-- Aquí aparecen los mensajes -->
         <div id="msg" role="status"></div>
 
 
         <!-- SECCIÓN DE PRODUCTOS -->
-        <div id="prod">
+        <div id="prod" hidden>
             <section>
                 <h2 id="ftit">Registrar producto</h2>
 
@@ -330,21 +341,34 @@
                 v: []
             },
             carro = [],
-            editando = null;
+            editando = null,
+            stockInicial = 0,
+            sesion = false;
 
         // =========================================
         // CARGAR: lee productos y ventas desde Supabase,
         // así todos los navegadores ven los mismos datos
         // =========================================
         async function cargar() {
-            if (!sb) return;
-            const [p, v] = await Promise.all([sb.from('productos').select('*').order('cod'), sb.from('ventas').select('*').order('n')]);
-            if (p.error || v.error) return aviso('No se pudo leer la base de datos.', true);
-            db = {
-                p: p.data,
-                v: v.data
-            };
-            pintar();
+            if (!sb || !sesion) return;
+            try {
+                const [p, v] = await Promise.all([todo('productos', 'cod'), todo('ventas', 'n')]);
+                db = { p, v };
+                pintar();
+            } catch (e) {
+                aviso('No se pudo leer la base de datos.', true);
+            }
+        }
+
+        // Supabase limita las filas por consulta: se piden por bloques hasta que no queden
+        async function todo(tabla, orden) {
+            const filas = [];
+            while (true) {
+                const { data, error } = await sb.from(tabla).select('*').order(orden).range(filas.length, filas.length + 999);
+                if (error) throw error;
+                if (!data.length) return filas;
+                filas.push(...data);
+            }
         }
 
         // Convierte céntimos a soles: 1500 -> S/ 15.00
@@ -447,8 +471,24 @@
             if (!d.cod || !d.nom) return aviso('Completa código y nombre.', true);
             if (!editando && db.p.some(p => p.cod.toLowerCase() === d.cod.toLowerCase())) return aviso('Ese código ya existe.', true);
             if (!sb) return aviso('Falta configurar Supabase.', true);
-            const r = editando ? await sb.from('productos').update(d).eq('cod', editando) : await sb.from('productos').insert(d);
+            let r;
+            if (editando) {
+                const cambioStock = d.can !== stockInicial;
+                const cambios = { nom: d.nom, pre: d.pre };
+                if (cambioStock) cambios.can = d.can;
+                let consulta = sb.from('productos').update(cambios).eq('cod', editando);
+                // Solo cambia el stock si nadie lo modificó mientras se editaba
+                if (cambioStock) consulta = consulta.eq('can', stockInicial);
+                r = await consulta.select();
+            } else {
+                r = await sb.from('productos').insert(d);
+            }
             if (r.error) return aviso('No se guardó: ' + r.error.message, true);
+            if (editando && !r.data.length) {
+                limpiar();
+                await cargar();
+                return aviso('No se guardó: el stock cambió o no tienes permiso. Vuelve a pulsar Modificar.', true);
+            }
             aviso(editando ? 'Producto modificado.' : 'Producto registrado.');
             carro = [];
             limpiar();
@@ -460,6 +500,7 @@
             const p = prod(e.target.dataset.e);
             if (!p) return;
             editando = p.cod;
+            stockInicial = p.can;
             $('cod').value = p.cod;
             $('cod').readOnly = true;
             $('nom').value = p.nom;
@@ -529,8 +570,34 @@
         try {
             sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
         } catch (e) {}
-        ver('prod');
-        if (!sb) aviso('Falta configurar Supabase.', true);
+        // Muestra la tienda solo con sesión iniciada
+        function acceso(activa) {
+            sesion = activa;
+            $('acceso').hidden = activa;
+            $('salir').hidden = $('nav').hidden = !activa;
+            if (activa) return ver('prod');
+            db = { p: [], v: [] };
+            carro = [];
+            limpiar();
+            for (const x of ['prod', 'venta', 'hist']) $(x).hidden = true;
+        }
+
+        $('fl').onsubmit = async e => {
+            e.preventDefault();
+            if (!sb) return aviso('Falta configurar Supabase.', true);
+            const { error } = await sb.auth.signInWithPassword({ email: $('correo').value.trim(), password: $('clave').value });
+            if (error) return aviso('Correo o contraseña incorrectos, o no hay conexión.', true);
+            $('fl').reset();
+            acceso(true);
+        };
+
+        $('salir').onclick = async () => {
+            await sb.auth.signOut();
+            acceso(false);
+        };
+
+        if (sb) sb.auth.getSession().then(({ data }) => acceso(!!data.session));
+        else aviso('Falta configurar Supabase.', true);
 
     </script>
 </body>
