@@ -4,8 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Tienda virtual</title>
-    <meta name="claude:search" content="Sistema básico de tienda virtual en español. Permite registrar, buscar y modificar productos, registrar ventas con varios productos, descontar existencias y ver las ventas y el total del día. Diseño sencillo con tres pestañas; también sirve como punto de venta e inventario.">
+    <title>Mi Tienda Virtual</title>
     <style>
 
         /* Colores y configuración general (modo claro) */
@@ -198,20 +197,18 @@
             display: none
         }
 
-        /* Título y botón de cerrar sesión */
+        /* Título principal */
         header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: .6rem;
             margin-bottom: .6rem
         }
 
+        /* Botón de cerrar sesión al final del menú */
         #salir {
+            margin-left: auto;
             background: none;
             color: var(--a);
-            border: 1px solid var(--a)
+            border: 1px solid var(--a);
+            white-space: nowrap
         }
 
     </style>
@@ -220,8 +217,7 @@
 <body>
     <main>
         <header>
-            <h1>Tienda virtual</h1>
-            <button type="button" id="salir" hidden>Cerrar sesión</button>
+            <h1>Mi Tienda Virtual</h1>
         </header>
 
         <!-- INICIO DE SESIÓN -->
@@ -236,7 +232,12 @@
         
 
         <!-- MENÚ: cambia entre las tres secciones -->
-        <nav id="nav" hidden><button data-v="prod">Productos</button><button data-v="venta">Nueva venta</button><button data-v="hist">Ventas</button></nav>
+        <nav id="nav" hidden>
+            <button data-v="prod">Productos</button>
+            <button data-v="venta">Nueva venta</button>
+            <button data-v="hist">Ventas</button>
+            <button type="button" id="salir" hidden>Cerrar sesión</button>
+        </nav>
 
         <!-- Aquí aparecen los mensajes -->
         <div id="msg" role="status"></div>
