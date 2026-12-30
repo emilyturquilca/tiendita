@@ -198,12 +198,31 @@
             display: none
         }
 
+        /* Título y botón de cerrar sesión */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .6rem;
+            margin-bottom: .6rem
+        }
+
+        #salir {
+            background: none;
+            color: var(--a);
+            border: 1px solid var(--a)
+        }
+
     </style>
 </head>
 
 <body>
     <main>
-        <h1>Tienda virtual</h1>
+        <header>
+            <h1>Tienda virtual</h1>
+            <button type="button" id="salir" hidden>Cerrar sesión</button>
+        </header>
 
         <!-- INICIO DE SESIÓN -->
         <section id="acceso">
@@ -214,7 +233,7 @@
                 <button>Entrar</button>
             </form>
         </section>
-        <button id="salir" hidden>Cerrar sesión</button>
+        
 
         <!-- MENÚ: cambia entre las tres secciones -->
         <nav id="nav" hidden><button data-v="prod">Productos</button><button data-v="venta">Nueva venta</button><button data-v="hist">Ventas</button></nav>
@@ -356,7 +375,7 @@
                 db = { p, v };
                 pintar();
             } catch (e) {
-                aviso('No se pudo leer la base de datos.', true);
+                aviso('No se pudo leer la base de datos: ' + e.message, true);
             }
         }
 
